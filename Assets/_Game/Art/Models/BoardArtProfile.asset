@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 791be48cfa7b4b51b1a71b716315ac91, type: 3}
+  m_Name: BoardArtProfile
+  m_EditorClassIdentifier: 
+  target: {fileID: 11400000, guid: cd7cf201291b4871a1ef33aee215acc3, type: 2}
+  outputFolder: Assets/_Game/Art/Generated
+  blockModel: {fileID: 919132149155446097, guid: ddea76a16679d5948ae20d87407a9071, type: 3}
+  blockRotation: {x: 90, y: 0, z: 0}
+  blockQuadrantSize: 0.5
+  blockCenter: ModularBlock_Center
+  blockEdge: ModularBlock_Edge
+  blockOuterCorner: ModularBlock_OuterCorner
+  blockInnerCorner: ModularBlock_InnerCorner
+  wallModel: {fileID: 919132149155446097, guid: 9f0a0c238360444478bef718da5aa6fa, type: 3}
+  wallRotation: {x: 180, y: 0, z: 0}
+  wallStraight: Wall
+  wallCorner: Corner_1
+  door: Door_1x1
+  floorModel: {fileID: 919132149155446097, guid: 240749a736795054d84442c01ac427a0, type: 3}
+  floorRotation: {x: 0, y: 0, z: 0}
+  floorFill: 0.975
+  floorTile: Grid
