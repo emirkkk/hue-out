@@ -2,8 +2,8 @@
 
 Unity **2022.3.62f2**, portrait, reference resolution 1080 × 1920.
 
-- **APK:** `<link>`
-- **Screen recording:** `<link>`
+- **APK:** [Google Drive](https://drive.google.com/drive/folders/1ZzOXqluadK2ABRce0Fh_V4ubvnxReCpD?usp=sharing)
+- **Screen recording:** [Google Drive](https://drive.google.com/drive/folders/1ZzOXqluadK2ABRce0Fh_V4ubvnxReCpD?usp=sharing)
 
 ## Open and run
 
