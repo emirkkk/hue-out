@@ -40,7 +40,7 @@ namespace _Game.Scripts.Game
             ManagerLocator.InitializeList(managerList).Forget();
         }
 
-        private void HandleLevelStarted(LevelSession session)
+        private void HandleLevelStarted(IReadOnlyLevelSession session)
         {
             boardView.Bind(session);
             cameraFitter.Fit(boardView.Bounds);

@@ -15,7 +15,7 @@ namespace _Game.Scripts.Game.Managers
         public LevelSession Session { get; private set; }
         public bool IsEnabled => gameplayLockBin.IsUnlocked && Session != null && Session.State == LevelState.Playing;
 
-        public event Action<LevelSession> OnLevelStarted;
+        public event Action<IReadOnlyLevelSession> OnLevelStarted;
 
         public UniTask Initialize()
         {
@@ -44,10 +44,17 @@ namespace _Game.Scripts.Game.Managers
 
         public void StartLevel()
         {
+            var level = App.LevelManager.CurrentLevel;
+            if (level == null)
+            {
+                Log.E($"Level {App.LevelManager.CurrentLevelNumber} cannot start: the level catalog is empty or has a missing entry", LogTags.Game);
+                return;
+            }
+
             EndSession();
             CommandManager.Reset();
             gameplayLockBin.Reset();
-            Session = new LevelSession(App.LevelManager.CurrentLevel);
+            Session = new LevelSession(level);
             Session.OnStateChanged += HandleStateChanged;
             Log.D($"Level {App.LevelManager.CurrentLevelNumber} started", LogTags.Game);
             OnLevelStarted?.Invoke(Session);

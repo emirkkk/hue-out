@@ -1,4 +1,4 @@
-#if (UNITY_EDITOR || DEVELOPMENT_BUILD) && !DISABLE_SRDEBUGGER
+#if !DISABLE_SRDEBUGGER
 using System.ComponentModel;
 using _Game.Scripts.Base.Manager;
 using _Game.Scripts.Debugging;

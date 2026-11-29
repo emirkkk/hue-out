@@ -14,18 +14,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   entries:
   - blockColor: 0
-    color: {r: 0.95, g: 0.26, b: 0.23, a: 1}
+    color: {r: 0.94, g: 0.16, b: 0.09, a: 1}
   - blockColor: 1
-    color: {r: 1.0, g: 0.54, b: 0.12, a: 1}
+    color: {r: 0.97, g: 0.41, b: 0.03, a: 1}
   - blockColor: 2
-    color: {r: 1.0, g: 0.82, b: 0.12, a: 1}
+    color: {r: 0.97, g: 0.75, b: 0.0, a: 1}
   - blockColor: 3
-    color: {r: 0.35, g: 0.8, b: 0.18, a: 1}
+    color: {r: 0.44, g: 0.82, b: 0.0, a: 1}
   - blockColor: 4
-    color: {r: 0.18, g: 0.83, b: 0.9, a: 1}
+    color: {r: 0.03, g: 0.66, b: 0.97, a: 1}
   - blockColor: 5
-    color: {r: 0.18, g: 0.48, b: 0.96, a: 1}
+    color: {r: 0.0, g: 0.35, b: 0.97, a: 1}
   - blockColor: 6
-    color: {r: 0.61, g: 0.3, b: 0.94, a: 1}
+    color: {r: 0.63, g: 0.19, b: 0.97, a: 1}
   - blockColor: 7
-    color: {r: 1.0, g: 0.37, b: 0.72, a: 1}
+    color: {r: 0.97, g: 0.25, b: 0.66, a: 1}

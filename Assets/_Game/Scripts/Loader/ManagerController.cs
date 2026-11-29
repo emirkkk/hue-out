@@ -7,7 +7,7 @@ using _Game.Scripts.Main.Managers;
 using _Game.Scripts.UserInventory.Manager;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
-#if (UNITY_EDITOR || DEVELOPMENT_BUILD) && !DISABLE_SRDEBUGGER
+#if !DISABLE_SRDEBUGGER
 using StompyRobot.SROptions;
 #endif
 
@@ -68,7 +68,7 @@ namespace _Game.Scripts.Loader
             await ManagerLocator.InitializeList(managerList);
             IsInitialized = true;
             Log.D("Managers initialized.", LogTags.App);
-#if (UNITY_EDITOR || DEVELOPMENT_BUILD) && !DISABLE_SRDEBUGGER
+#if !DISABLE_SRDEBUGGER
             SROptionsRegistry.Init();
 #endif
 

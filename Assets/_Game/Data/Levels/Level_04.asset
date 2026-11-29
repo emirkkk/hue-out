@@ -1,0 +1,92 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe5a969d454122b48b44a4e5fa76e82e, type: 3}
+  m_Name: Level_04
+  m_EditorClassIdentifier: 
+  width: 7
+  height: 9
+  timeLimitSeconds: 120
+  coinReward: 30
+  blocks:
+  - shape: 11
+    rotation: 1
+    color: 2
+    position: {x: 0, y: 0}
+  - shape: 3
+    rotation: 1
+    color: 4
+    position: {x: 4, y: 0}
+  - shape: 4
+    rotation: 0
+    color: 0
+    position: {x: 2, y: 7}
+  - shape: 2
+    rotation: 3
+    color: 1
+    position: {x: 2, y: 2}
+  - shape: 12
+    rotation: 2
+    color: 2
+    position: {x: 2, y: 4}
+  - shape: 7
+    rotation: 2
+    color: 0
+    position: {x: 1, y: 3}
+  - shape: 10
+    rotation: 2
+    color: 3
+    position: {x: 4, y: 6}
+  - shape: 3
+    rotation: 0
+    color: 6
+    position: {x: 3, y: 3}
+  - shape: 7
+    rotation: 2
+    color: 0
+    position: {x: 5, y: 3}
+  - shape: 3
+    rotation: 0
+    color: 3
+    position: {x: 0, y: 6}
+  - shape: 0
+    rotation: 1
+    color: 5
+    position: {x: 3, y: 2}
+  doors:
+  - side: 0
+    start: 4
+    length: 2
+    color: 0
+  - side: 2
+    start: 6
+    length: 3
+    color: 1
+  - side: 1
+    start: 4
+    length: 3
+    color: 2
+  - side: 2
+    start: 2
+    length: 2
+    color: 3
+  - side: 3
+    start: 7
+    length: 2
+    color: 4
+  - side: 1
+    start: 0
+    length: 2
+    color: 5
+  - side: 0
+    start: 0
+    length: 2
+    color: 6

@@ -12,6 +12,7 @@ namespace _Game.Scripts.Game.Gameplay.Interaction
 
         [SerializeField] private Camera inputCamera;
         [SerializeField] private BoardView boardView;
+        [SerializeField] private float searchRadius = 0.83f;
 
         private bool isDragging;
         private Vector2 grabOffset;
@@ -58,7 +59,7 @@ namespace _Game.Scripts.Game.Gameplay.Interaction
                 return;
             }
 
-            var block = session.GetBlockAt(new Vector2Int(Mathf.FloorToInt(cell.x + 0.5f), Mathf.FloorToInt(cell.y + 0.5f)));
+            var block = session.GetBlockAt(new Vector2Int(Mathf.FloorToInt(cell.x + 0.5f), Mathf.FloorToInt(cell.y + 0.5f))) ?? session.FindBlockNear(cell, searchRadius);
             if (block == null || !session.BeginDrag(block))
             {
                 return;

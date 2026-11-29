@@ -33,6 +33,11 @@ namespace _Game.Scripts.Game.Gameplay.Core
             return true;
         }
 
+        public bool IsOccupied(int x, int y)
+        {
+            return (rows[y] & (1 << x)) != 0;
+        }
+
         public void Place(BlockModel block)
         {
             var position = block.Position;

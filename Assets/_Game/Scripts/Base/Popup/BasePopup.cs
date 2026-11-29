@@ -56,6 +56,7 @@ namespace _Game.Scripts.Base.Popup
                 return;
             }
 
+            gameObject.SetActive(true);
             IsShown = true;
             LockGameplay();
             App.UIManager.NotifyPopupShown(this);
@@ -77,6 +78,7 @@ namespace _Game.Scripts.Base.Popup
             ReleaseGameplayLock();
             IsHiding = false;
             IsShown = false;
+            gameObject.SetActive(false);
             CompleteCommand();
         }
 

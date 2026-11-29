@@ -41,6 +41,13 @@ namespace _Game.Scripts.Editor.LevelEditor
             };
         }
 
+        public Rect GetDoorRect(BoardSide side, int start, int length)
+        {
+            var first = GetDoorSlotRect(side, start);
+            var last = GetDoorSlotRect(side, start + length - 1);
+            return Rect.MinMaxRect(Mathf.Min(first.xMin, last.xMin), Mathf.Min(first.yMin, last.yMin), Mathf.Max(first.xMax, last.xMax), Mathf.Max(first.yMax, last.yMax));
+        }
+
         public Rect GetRingRect(int ringX, int ringY)
         {
             return new Rect(origin.x + ringX * cellSize, origin.y + ringY * cellSize, cellSize, cellSize);

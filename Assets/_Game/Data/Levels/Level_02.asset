@@ -15,42 +15,50 @@ MonoBehaviour:
   width: 6
   height: 7
   timeLimitSeconds: 60
-  coinReward: 10
+  coinReward: 15
   blocks:
-  - shape: 0
+  - shape: 5
     rotation: 0
     color: 3
-    position: {x: 2, y: 5}
-  - shape: 1
-    rotation: 0
-    color: 0
-    position: {x: 1, y: 4}
-  - shape: 1
-    rotation: 1
+    position: {x: 1, y: 1}
+  - shape: 7
+    rotation: 2
     color: 2
-    position: {x: 3, y: 0}
-  - shape: 4
-    rotation: 0
-    color: 5
+    position: {x: 0, y: 2}
+  - shape: 11
+    rotation: 3
+    color: 0
     position: {x: 3, y: 2}
+  - shape: 13
+    rotation: 2
+    color: 5
+    position: {x: 2, y: 5}
+  - shape: 3
+    rotation: 3
+    color: 6
+    position: {x: 4, y: 0}
   - shape: 0
-    rotation: 0
-    color: 3
-    position: {x: 0, y: 0}
+    rotation: 3
+    color: 5
+    position: {x: 1, y: 3}
   doors:
-  - side: 0
-    start: 1
-    length: 2
+  - side: 1
+    start: 3
+    length: 3
     color: 0
-  - side: 2
-    start: 2
+  - side: 0
+    start: 3
     length: 2
     color: 2
-  - side: 1
+  - side: 2
+    start: 1
+    length: 3
+    color: 3
+  - side: 3
     start: 3
     length: 2
     color: 5
-  - side: 3
+  - side: 2
     start: 5
-    length: 1
-    color: 3
+    length: 2
+    color: 6

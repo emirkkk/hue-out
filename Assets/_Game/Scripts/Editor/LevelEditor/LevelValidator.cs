@@ -8,18 +8,24 @@ namespace _Game.Scripts.Editor.LevelEditor
     {
         public static bool HasErrors(List<LevelIssue> issues)
         {
+            return Count(issues, LevelIssueSeverity.Error) > 0;
+        }
+
+        public static int Count(List<LevelIssue> issues, LevelIssueSeverity severity)
+        {
+            var count = 0;
             for (var i = 0; i < issues.Count; i++)
             {
-                if (issues[i].severity == LevelIssueSeverity.Error)
+                if (issues[i].severity == severity)
                 {
-                    return true;
+                    count++;
                 }
             }
 
-            return false;
+            return count;
         }
 
-        public static void Validate(LevelData level, List<LevelIssue> issues)
+        public static void Validate(LevelData level, LevelPlacement placement, List<LevelIssue> issues)
         {
             issues.Clear();
 
@@ -33,40 +39,23 @@ namespace _Game.Scripts.Editor.LevelEditor
                 AddError(issues, "Level has no blocks.");
             }
 
-            ValidateBlockPlacement(level, issues);
+            ValidateBlockPlacement(level, placement, issues);
             ValidateDoorPlacement(level, issues);
             ValidateColors(level, issues);
         }
 
-        private static void ValidateBlockPlacement(LevelData level, List<LevelIssue> issues)
+        private static void ValidateBlockPlacement(LevelData level, LevelPlacement placement, List<LevelIssue> issues)
         {
-            var occupancy = new int[level.width * level.height];
-            for (var i = 0; i < occupancy.Length; i++)
-            {
-                occupancy[i] = -1;
-            }
-
             for (var blockIndex = 0; blockIndex < level.blocks.Count; blockIndex++)
             {
-                var block = level.blocks[blockIndex];
-                var cells = BlockShapeLibrary.GetCells(block.shape, block.rotation);
-                for (var i = 0; i < cells.Count; i++)
+                var overlappedBlock = placement.GetOverlappedBlock(blockIndex);
+                if (placement.IsOutside(blockIndex))
                 {
-                    var cell = block.position + cells[i];
-                    if (!level.IsInside(cell))
-                    {
-                        AddError(issues, $"Block {blockIndex + 1} is outside the board.");
-                        break;
-                    }
-
-                    var index = cell.y * level.width + cell.x;
-                    if (occupancy[index] >= 0)
-                    {
-                        AddError(issues, $"Block {blockIndex + 1} overlaps block {occupancy[index] + 1}.");
-                        break;
-                    }
-
-                    occupancy[index] = blockIndex;
+                    AddError(issues, $"Block {blockIndex + 1} is outside the board.", blockIndex);
+                }
+                else if (overlappedBlock >= 0)
+                {
+                    AddError(issues, $"Block {blockIndex + 1} overlaps block {overlappedBlock + 1}.", blockIndex);
                 }
             }
         }
@@ -78,7 +67,7 @@ namespace _Game.Scripts.Editor.LevelEditor
                 var door = level.doors[doorIndex];
                 if (door.length < 1 || door.start < 0 || door.start + door.length > level.GetSideLength(door.side))
                 {
-                    AddError(issues, $"Door {doorIndex + 1} does not fit on the {door.side} edge.");
+                    AddError(issues, $"Door {doorIndex + 1} does not fit on the {door.side} edge.", -1, doorIndex);
                     continue;
                 }
 
@@ -87,7 +76,7 @@ namespace _Game.Scripts.Editor.LevelEditor
                     var other = level.doors[otherIndex];
                     if (other.side == door.side && door.start < other.start + other.length && other.start < door.start + door.length)
                     {
-                        AddError(issues, $"Door {doorIndex + 1} overlaps door {otherIndex + 1}.");
+                        AddError(issues, $"Door {doorIndex + 1} overlaps door {otherIndex + 1}.", -1, doorIndex);
                     }
                 }
             }
@@ -119,11 +108,11 @@ namespace _Game.Scripts.Editor.LevelEditor
 
                 if (!hasDoor)
                 {
-                    AddError(issues, $"Block {blockIndex + 1} ({block.color}) has no {block.color} door.");
+                    AddError(issues, $"Block {blockIndex + 1} ({block.color}) has no {block.color} door.", blockIndex);
                 }
                 else if (!fitsDoor)
                 {
-                    AddError(issues, $"Block {blockIndex + 1} ({block.color}) is too wide for every {block.color} door.");
+                    AddError(issues, $"Block {blockIndex + 1} ({block.color}) is too wide for every {block.color} door.", blockIndex);
                 }
             }
 
@@ -132,7 +121,7 @@ namespace _Game.Scripts.Editor.LevelEditor
                 var door = level.doors[doorIndex];
                 if (!HasBlockOfColor(level, door.color))
                 {
-                    issues.Add(new LevelIssue(LevelIssueSeverity.Warning, $"Door {doorIndex + 1} ({door.color}) has no matching block."));
+                    issues.Add(new LevelIssue(LevelIssueSeverity.Warning, $"Door {doorIndex + 1} ({door.color}) has no matching block.", -1, doorIndex));
                 }
             }
         }
@@ -155,9 +144,9 @@ namespace _Game.Scripts.Editor.LevelEditor
             return false;
         }
 
-        private static void AddError(List<LevelIssue> issues, string message)
+        private static void AddError(List<LevelIssue> issues, string message, int blockIndex = -1, int doorIndex = -1)
         {
-            issues.Add(new LevelIssue(LevelIssueSeverity.Error, message));
+            issues.Add(new LevelIssue(LevelIssueSeverity.Error, message, blockIndex, doorIndex));
         }
     }
 }

@@ -39,6 +39,12 @@ namespace _Game.Scripts.Main.UI
 
         private static void OnClickLevel()
         {
+            if (!App.LevelManager.HasCurrentLevel)
+            {
+                Log.E($"Level {App.LevelManager.CurrentLevelNumber} cannot start: the level catalog is empty or has a missing entry", LogTags.Game);
+                return;
+            }
+
             App.LoaderManager.LoadScene(App.GameScene).Forget();
         }
 

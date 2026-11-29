@@ -127,13 +127,8 @@ namespace StompyRobot.SRDebugger.Scripts.Internal
             }
 
             SetCompletionState(BugReportSubmitResult.Success);
-
-          //  StartCoroutine(SlackFileUploader.UploadImageCoroutine(_bugReport.ScreenshotData, "bug_report", slackToken, channelId, "There is something wrong.."));
         }
-
-        private string slackToken = "xoxb-4894213367685-9108964798754-qFtLGCJ9Lg6DXiH5ydvnWhr6";
-        private string channelId = "C092ZT2Q537";
-
+        
 
         private void SetCompletionState(BugReportSubmitResult result)
         {

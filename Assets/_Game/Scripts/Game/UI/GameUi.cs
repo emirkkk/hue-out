@@ -20,7 +20,7 @@ namespace _Game.Scripts.Game.UI
         [SerializeField] private Color timerColor = Color.white;
         [SerializeField] private Color timerWarningColor = new(1f, 0.35f, 0.3f);
 
-        private LevelSession session;
+        private IReadOnlyLevelSession session;
 
         public override void Initialize()
         {
@@ -28,7 +28,7 @@ namespace _Game.Scripts.Game.UI
             pauseButton.onClick.AddListener(OnClickPause);
         }
 
-        public void Bind(LevelSession newSession)
+        public void Bind(IReadOnlyLevelSession newSession)
         {
             Unbind();
             session = newSession;

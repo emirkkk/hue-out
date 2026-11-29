@@ -8,8 +8,8 @@ namespace _Game.Scripts.Base
 {
     public class UIButton : Button
     {
-        [SerializeField] private float scalePercentage = 0.92f;
-        [SerializeField] private float scaleDuration = 0.08f;
+        [SerializeField] private float scalePercentage = 0.95f;
+        [SerializeField] private float scaleDuration = 0.07f;
         [SerializeField] private bool vibrate = true;
 
         private Vector3 initialScale = Vector3.one;
@@ -60,7 +60,7 @@ namespace _Game.Scripts.Base
         {
             transform.DOKill();
             var targetScale = isPressed ? initialScale * scalePercentage : initialScale;
-            transform.DOScale(targetScale, scaleDuration).SetEase(isPressed ? Ease.InSine : Ease.OutSine);
+            transform.DOScale(targetScale, scaleDuration).SetEase(Ease.OutQuad);
         }
     }
 }

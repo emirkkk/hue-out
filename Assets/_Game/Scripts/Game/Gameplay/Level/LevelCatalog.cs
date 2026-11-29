@@ -10,6 +10,11 @@ namespace _Game.Scripts.Game.Gameplay.Level
 
         public LevelData GetLevel(int index)
         {
+            if (levels.Count == 0)
+            {
+                return null;
+            }
+
             return levels[index % levels.Count];
         }
     }

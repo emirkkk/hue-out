@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace _Game.Scripts.Game.Gameplay.Core
 {
-    public class BlockModel
+    public class BlockModel : IBlockState
     {
         private readonly int[] rowMasks;
 

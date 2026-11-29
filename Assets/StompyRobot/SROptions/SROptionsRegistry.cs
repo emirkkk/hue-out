@@ -1,4 +1,4 @@
-#if (UNITY_EDITOR || DEVELOPMENT_BUILD) && !DISABLE_SRDEBUGGER
+#if !DISABLE_SRDEBUGGER
 using StompyRobot.SRDebugger.Scripts;
 using StompyRobot.SROptions.Categories;
 

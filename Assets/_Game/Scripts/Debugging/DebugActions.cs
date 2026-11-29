@@ -1,4 +1,3 @@
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
 using _Game.Scripts.Base.Manager;
 using _Game.Scripts.Game.Gameplay.Core;
 using Cysharp.Threading.Tasks;
@@ -85,4 +84,3 @@ namespace _Game.Scripts.Debugging
         }
     }
 }
-#endif

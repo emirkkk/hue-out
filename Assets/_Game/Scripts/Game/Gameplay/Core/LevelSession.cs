@@ -5,31 +5,38 @@ using UnityEngine;
 
 namespace _Game.Scripts.Game.Gameplay.Core
 {
-    public class LevelSession
+    public class LevelSession : IReadOnlyLevelSession
     {
         private readonly List<BlockModel> blocks;
         private readonly List<DoorModel> doors;
         private readonly MoveController moveController;
+        private readonly BoardModel board;
 
         public LevelData Data { get; }
-        public BoardModel Board { get; }
+        public int Width => board.Width;
+        public int Height => board.Height;
         public IReadOnlyList<BlockModel> Blocks => blocks;
         public IReadOnlyList<DoorModel> Doors => doors;
+        IReadOnlyList<IBlockState> IReadOnlyLevelSession.Blocks => blocks;
         public LevelState State { get; private set; }
         public float TimeRemaining { get; private set; }
         public int SecondsRemaining { get; private set; }
         public int RemainingBlockCount { get; private set; }
         public BlockModel DraggedBlock { get; private set; }
+        public Vector2 DragPosition { get; private set; }
+        IBlockState IReadOnlyLevelSession.DraggedBlock => DraggedBlock;
 
-        public event Action<BlockModel> OnBlockMoved;
-        public event Action<BlockModel, DoorModel> OnBlockExited;
+        public event Action<IBlockState> OnBlockGrabbed;
+        public event Action<IBlockState> OnBlockMoved;
+        public event Action<IBlockState> OnBlockReleased;
+        public event Action<IBlockState, DoorModel> OnBlockExited;
         public event Action<int> OnSecondsChanged;
         public event Action<LevelState> OnStateChanged;
 
         public LevelSession(LevelData data)
         {
             Data = data;
-            Board = new BoardModel(data.width, data.height);
+            board = new BoardModel(data.width, data.height);
             TimeRemaining = data.timeLimitSeconds;
             SecondsRemaining = data.timeLimitSeconds;
 
@@ -44,11 +51,11 @@ namespace _Game.Scripts.Game.Gameplay.Core
             {
                 var block = new BlockModel(i, data.blocks[i]);
                 blocks.Add(block);
-                Board.Place(block);
+                board.Place(block);
             }
 
             RemainingBlockCount = blocks.Count;
-            moveController = new MoveController(Board, doors);
+            moveController = new MoveController(board, doors);
         }
 
         public void Tick(float deltaTime)
@@ -66,7 +73,6 @@ namespace _Game.Scripts.Game.Gameplay.Core
             }
         }
 
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
         public void DebugSetTimeRemaining(float seconds)
         {
             if (State == LevelState.Playing)
@@ -85,7 +91,6 @@ namespace _Game.Scripts.Game.Gameplay.Core
             EndDrag();
             SetState(state);
         }
-#endif
 
         public BlockModel GetBlockAt(Vector2Int cell)
         {
@@ -100,6 +105,36 @@ namespace _Game.Scripts.Game.Gameplay.Core
             return null;
         }
 
+        public BlockModel FindBlockNear(Vector2 point, float radius)
+        {
+            BlockModel nearest = null;
+            var nearestSqrDistance = radius * radius;
+            for (var i = 0; i < blocks.Count; i++)
+            {
+                var block = blocks[i];
+                if (block.IsExited)
+                {
+                    continue;
+                }
+
+                var cells = block.Cells;
+                for (var c = 0; c < cells.Count; c++)
+                {
+                    var center = block.Position + cells[c];
+                    var dx = Mathf.Max(Mathf.Abs(point.x - center.x) - 0.5f, 0f);
+                    var dy = Mathf.Max(Mathf.Abs(point.y - center.y) - 0.5f, 0f);
+                    var sqrDistance = dx * dx + dy * dy;
+                    if (sqrDistance <= nearestSqrDistance)
+                    {
+                        nearestSqrDistance = sqrDistance;
+                        nearest = block;
+                    }
+                }
+            }
+
+            return nearest;
+        }
+
         public bool BeginDrag(BlockModel block)
         {
             if (State != LevelState.Playing || DraggedBlock != null || block == null || block.IsExited)
@@ -107,8 +142,10 @@ namespace _Game.Scripts.Game.Gameplay.Core
                 return false;
             }
 
-            Board.Remove(block);
+            board.Remove(block);
             DraggedBlock = block;
+            DragPosition = block.Position;
+            OnBlockGrabbed?.Invoke(block);
             return true;
         }
 
@@ -119,10 +156,11 @@ namespace _Game.Scripts.Game.Gameplay.Core
                 return;
             }
 
-            var result = moveController.Move(DraggedBlock, target);
-            if (result.position != DraggedBlock.Position)
+            var result = moveController.Move(DraggedBlock, DragPosition, target);
+            if (result.position != DragPosition)
             {
-                DraggedBlock.Position = result.position;
+                DragPosition = result.position;
+                DraggedBlock.Position = MoveController.ToCell(DragPosition);
                 OnBlockMoved?.Invoke(DraggedBlock);
             }
 
@@ -139,8 +177,11 @@ namespace _Game.Scripts.Game.Gameplay.Core
                 return;
             }
 
-            Board.Place(DraggedBlock);
+            var block = DraggedBlock;
+            block.Position = MoveController.ToCell(DragPosition);
+            board.Place(block);
             DraggedBlock = null;
+            OnBlockReleased?.Invoke(block);
         }
 
         private void ExitDraggedBlock(DoorModel door)

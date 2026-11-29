@@ -8,7 +8,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: BoardMaterial
-  m_Shader: {fileID: 46, guid: 0000000000000000f000000000000000, type: 0}
+  m_Shader: {fileID: 4800000, guid: 6a1c3e9f4b2d4e7a9c5f0d8b1e2a3c4d, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
@@ -25,8 +25,15 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _Glossiness: 0.1
-    - _Metallic: 0
+    - _Ambient: 0.72
+    - _Gloss: 20
+    - _RimPower: 3
+    - _RimStrength: 0
+    - _Saturation: 1
+    - _ShadowStrength: 0.45
+    - _SideShade: 0.75
+    - _SpecStrength: 0.08
+    - _Wrap: 0.5
     m_Colors:
     - _Color: {r: 1, g: 1, b: 1, a: 1}
   m_BuildTextureStacks: []

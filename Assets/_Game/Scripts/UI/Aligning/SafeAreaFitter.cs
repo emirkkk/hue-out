@@ -5,15 +5,31 @@ namespace _Game.Scripts.UI.Aligning
     [RequireComponent(typeof(RectTransform))]
     public class SafeAreaFitter : MonoBehaviour
     {
+        private Rect appliedSafeArea;
+        private int appliedWidth;
+        private int appliedHeight;
+
         private void Start()
         {
             ApplySafeArea();
+        }
+
+        private void Update()
+        {
+            if (Screen.safeArea != appliedSafeArea || Screen.width != appliedWidth || Screen.height != appliedHeight)
+            {
+                ApplySafeArea();
+            }
         }
 
         private void ApplySafeArea()
         {
             var targetRect = (RectTransform)transform;
             var safeArea = Screen.safeArea;
+            appliedSafeArea = safeArea;
+            appliedWidth = Screen.width;
+            appliedHeight = Screen.height;
+
             var anchorMin = safeArea.position;
             var anchorMax = safeArea.position + safeArea.size;
             anchorMin.x /= Screen.width;

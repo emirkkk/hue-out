@@ -12,45 +12,65 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe5a969d454122b48b44a4e5fa76e82e, type: 3}
   m_Name: Level_03
   m_EditorClassIdentifier: 
-  width: 6
-  height: 7
-  timeLimitSeconds: 60
-  coinReward: 10
+  width: 7
+  height: 8
+  timeLimitSeconds: 120
+  coinReward: 20
   blocks:
-  - shape: 0
-    rotation: 0
-    color: 3
-    position: {x: 2, y: 5}
-  - shape: 1
-    rotation: 0
-    color: 0
-    position: {x: 1, y: 4}
-  - shape: 1
+  - shape: 7
+    rotation: 3
+    color: 2
+    position: {x: 4, y: 1}
+  - shape: 11
     rotation: 1
     color: 2
-    position: {x: 3, y: 0}
-  - shape: 4
-    rotation: 0
+    position: {x: 1, y: 0}
+  - shape: 5
+    rotation: 2
+    color: 1
+    position: {x: 3, y: 7}
+  - shape: 5
+    rotation: 2
     color: 5
-    position: {x: 3, y: 2}
+    position: {x: 2, y: 3}
+  - shape: 3
+    rotation: 3
+    color: 6
+    position: {x: 4, y: 4}
+  - shape: 13
+    rotation: 2
+    color: 5
+    position: {x: 4, y: 5}
+  - shape: 3
+    rotation: 2
+    color: 3
+    position: {x: 0, y: 2}
   - shape: 0
     rotation: 0
-    color: 3
-    position: {x: 0, y: 0}
+    color: 0
+    position: {x: 3, y: 6}
   doors:
   - side: 0
     start: 1
     length: 2
     color: 0
-  - side: 2
-    start: 2
+  - side: 3
+    start: 1
     length: 2
+    color: 1
+  - side: 3
+    start: 3
+    length: 3
     color: 2
   - side: 1
     start: 3
     length: 2
-    color: 5
-  - side: 3
-    start: 5
-    length: 1
     color: 3
+  - side: 2
+    start: 5
+    length: 3
+    color: 5
+  - side: 2
+    start: 1
+    length: 2
+    color: 6

@@ -5,7 +5,7 @@ namespace _Game.Scripts.Base.Manager
 {
     public static class Log
     {
-        [Conditional("UNITY_EDITOR"), Conditional("DEV_BUILD")]
+        [Conditional("UNITY_EDITOR"), Conditional("DEVELOPMENT_BUILD")]
         public static void D(string message, string tag)
         {
             Debug.Log($"[{tag}] {message}");

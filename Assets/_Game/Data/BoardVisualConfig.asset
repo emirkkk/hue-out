@@ -23,11 +23,73 @@ MonoBehaviour:
   door: {fileID: 4300000, guid: ac1410b551d3a524794ddd1b6aecce96, type: 2}
   boardMaterial: {fileID: 2100000, guid: 2d78ccf0c79a47588d4cfb26872e4bee, type: 2}
   blockMaterial: {fileID: 2100000, guid: 9f97899c682b4080bf44fc5ca6b50a95, type: 2}
+  blockPrefab: {fileID: 4161607993204350937, guid: 19e16d672d0211a4c86c9268e4f8e62e, type: 3}
+  doorPrefab: {fileID: 5139967949137697058, guid: fa498cdeebcf26e409652b9ba7978c1f, type: 3}
+  blockDestroyFx: {fileID: 125577901663047339, guid: 2ac4946c29814904abc4dab83e085f6b, type: 3}
   cellSize: 1
   wallThickness: 0.5
   blockHeight: 0.809251
-  lightCellColor: {r: 0.42, g: 0.47, b: 0.62, a: 1}
-  darkCellColor: {r: 0.37, g: 0.42, b: 0.57, a: 1}
-  wallColor: {r: 0.24, g: 0.27, b: 0.4, a: 1}
-  followSharpness: 25
-  exitDuration: 0.35
+  lightCellColor: {r: 0.3, g: 0.33, b: 0.55, a: 1}
+  darkCellColor: {r: 0.26, g: 0.29, b: 0.5, a: 1}
+  wallColor: {r: 0.17, g: 0.18, b: 0.36, a: 1}
+  dragSmoothTime: 0.02
+  dragMaxSpeed: 1040
+  snapDuration: 0.05
+  selectScale: 1.05
+  selectLift: 0.15
+  selectBrighten: 0.15
+  selectDuration: 0.14
+  releaseDuration: 0.16
+  selectOvershoot: 1.6
+  doorSnapDuration: 0.025
+  exitDuration: 0.238
+  exitExtraDistance: 0.05
+  exitCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 1.4344
+      outSlope: 1.4344
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.2777
+      value: 0.2558
+      inSlope: 0.8185
+      outSlope: 0.8185
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 1.3893
+      outSlope: 1.3893
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  exitClipOffset: 0.1
+  exitChunksPerCell: 6
+  exitChunkOutwardSpeed: {x: 1.3, y: 6}
+  exitChunkSideSpeed: 0.8
+  exitChunkUpSpeed: {x: 0.5, y: 2}
+  exitChunkTint: 0.25
+  exitSparklesPerCell: 5
+  exitSparkleOutwardSpeed: {x: 0.5, y: 4.5}
+  exitSparkleSideSpeed: 0.5
+  exitSparkleTint: 0.6
+  exitGlowPerCell: 3
+  exitGlowTint: 0.35
+  exitGlowAlpha: 0.6
+  doorPulseTint: 0.45
+  doorPulseDuration: 0.36
+  doorPulsePeak: 0.17

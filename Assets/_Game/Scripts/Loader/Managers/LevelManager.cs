@@ -36,9 +36,11 @@ namespace _Game.Scripts.Loader.Managers
                     return editorLevel;
                 }
 #endif
-                return catalog.GetLevel(CurrentLevelIndex);
+                return catalog != null ? catalog.GetLevel(CurrentLevelIndex) : null;
             }
         }
+
+        public bool HasCurrentLevel => CurrentLevel != null;
 
         public void CompleteCurrentLevel()
         {

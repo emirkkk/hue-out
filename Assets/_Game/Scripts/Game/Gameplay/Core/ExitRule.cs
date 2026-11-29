@@ -10,14 +10,18 @@ namespace _Game.Scripts.Game.Gameplay.Core
         {
             for (var i = 0; i < doors.Count; i++)
             {
-                var door = doors[i];
-                if (door.Color == block.Color && IsAligned(block.Size, position, board, door))
+                if (CanExitThrough(block, position, board, doors[i]))
                 {
-                    return door;
+                    return doors[i];
                 }
             }
 
             return null;
+        }
+
+        public static bool CanExitThrough(BlockModel block, Vector2Int position, BoardModel board, DoorModel door)
+        {
+            return door.Color == block.Color && IsAligned(block.Size, position, board, door) && IsPathClear(block, position, board, door.Side);
         }
 
         public static Vector2Int GetOutwardDirection(BoardSide side)
@@ -41,6 +45,36 @@ namespace _Game.Scripts.Game.Gameplay.Core
                 BoardSide.Left => position.x == 0 && position.y >= door.Start && position.y + size.y <= doorEnd,
                 _ => position.x + size.x == board.Width && position.y >= door.Start && position.y + size.y <= doorEnd
             };
+        }
+
+        private static bool IsPathClear(BlockModel block, Vector2Int position, BoardModel board, BoardSide side)
+        {
+            var outward = GetOutwardDirection(side);
+            var size = block.Size;
+            for (var y = 0; y < size.y; y++)
+            {
+                var mask = block.GetRowMask(y);
+                for (var x = 0; x < size.x; x++)
+                {
+                    if ((mask & (1 << x)) == 0)
+                    {
+                        continue;
+                    }
+
+                    var local = new Vector2Int(x, y) + outward;
+                    while (local.x >= 0 && local.y >= 0 && local.x < size.x && local.y < size.y)
+                    {
+                        if ((block.GetRowMask(local.y) & (1 << local.x)) == 0 && board.IsOccupied(position.x + local.x, position.y + local.y))
+                        {
+                            return false;
+                        }
+
+                        local += outward;
+                    }
+                }
+            }
+
+            return true;
         }
     }
 }

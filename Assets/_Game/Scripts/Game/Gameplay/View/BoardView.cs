@@ -2,8 +2,9 @@ using System.Collections.Generic;
 using _Game.Scripts.Base.Manager;
 using _Game.Scripts.Game.Gameplay.Core;
 using _Game.Scripts.Game.Gameplay.Level;
+using DG.Tweening;
+using Lean.Pool;
 using UnityEngine;
-using UnityEngine.Pool;
 
 namespace _Game.Scripts.Game.Gameplay.View
 {
@@ -14,7 +15,9 @@ namespace _Game.Scripts.Game.Gameplay.View
         [SerializeField] private BoardVisualConfig config;
 
         private readonly List<BlockView> blockViews = new(16);
-        private readonly List<MeshRenderer> activeDoors = new(8);
+        private readonly List<DoorView> activeDoors = new(8);
+        private readonly Dictionary<DoorModel, int> doorRendererStarts = new(8);
+        private readonly Dictionary<DoorModel, Tween> doorPulses = new(8);
         private readonly MeshAssembler assembler = new();
 
         private Transform blockRoot;
@@ -22,11 +25,15 @@ namespace _Game.Scripts.Game.Gameplay.View
         private MeshRenderer lightFloor;
         private MeshRenderer darkFloor;
         private MeshRenderer walls;
-        private ObjectPool<BlockView> blockPool;
-        private ObjectPool<MeshRenderer> doorPool;
+        private LeanGameObjectPool blockPool;
+        private LeanGameObjectPool doorPool;
+        private LeanGameObjectPool fxPool;
         private BlockMeshBuilder blockMeshBuilder;
         private MaterialPropertyBlock propertyBlock;
-        private LevelSession session;
+        private IReadOnlyLevelSession session;
+        private Transform fxRoot;
+        private System.Action<BlockDestroyFx> onFxFinished;
+        private System.Action<BlockExitTracker> onExitFinished;
 
         public BoardCoordinates Coordinates { get; private set; }
         public Bounds Bounds => Coordinates.GetBounds(config.wallThickness, config.blockHeight);
@@ -38,57 +45,82 @@ namespace _Game.Scripts.Game.Gameplay.View
                 Log.E($"{config.name} has missing meshes. Run _Game > Bake Board Art.", LogTags.Game);
             }
 
+            if (!config.HasPrefabs)
+            {
+                Log.E($"{config.name} has missing block or door prefabs. Run _Game > Create Board Prefabs.", LogTags.Game);
+            }
+
+            if (!config.HasExitFx)
+            {
+                Log.E($"{config.name} has no block destroy fx. Run _Game > Create Board Prefabs.", LogTags.Game);
+            }
+
             propertyBlock = new MaterialPropertyBlock();
             blockMeshBuilder = new BlockMeshBuilder(config);
             blockRoot = CreateRoot("Blocks");
             doorRoot = CreateRoot("Doors");
+            fxRoot = CreateRoot("Fx");
+            onExitFinished = HandleExitFinished;
+            onFxFinished = HandleFxFinished;
             lightFloor = CreateStaticRenderer("LightFloor", config.lightCellColor);
             darkFloor = CreateStaticRenderer("DarkFloor", config.darkCellColor);
             walls = CreateStaticRenderer("Walls", config.wallColor);
-            blockPool = new ObjectPool<BlockView>(CreateBlockView, OnGetPooled, OnReleaseBlock, Destroy);
-            doorPool = new ObjectPool<MeshRenderer>(CreateDoor, OnGetPooled, OnReleasePooled, Destroy);
+            blockPool = CreatePool("BlockPool", config.blockPrefab);
+            doorPool = CreatePool("DoorPool", config.doorPrefab);
+            fxPool = CreatePool("BlockDestroyFxPool", config.blockDestroyFx);
         }
 
-        public void Bind(LevelSession newSession)
+        public void Bind(IReadOnlyLevelSession newSession)
         {
-            Unbind();
+            Unbind(true);
             session = newSession;
-            Coordinates = new BoardCoordinates(session.Board.Width, session.Board.Height, config.cellSize);
+            Coordinates = new BoardCoordinates(session.Width, session.Height, config.cellSize);
 
             BuildFloor();
             BuildBorder();
             BuildBlocks();
 
+            session.OnBlockGrabbed += HandleBlockGrabbed;
             session.OnBlockMoved += HandleBlockMoved;
+            session.OnBlockReleased += HandleBlockReleased;
             session.OnBlockExited += HandleBlockExited;
         }
 
-        private void Unbind()
+        private void Unbind(bool despawnViews)
         {
             if (session == null)
             {
                 return;
             }
 
+            session.OnBlockGrabbed -= HandleBlockGrabbed;
             session.OnBlockMoved -= HandleBlockMoved;
+            session.OnBlockReleased -= HandleBlockReleased;
             session.OnBlockExited -= HandleBlockExited;
             session = null;
 
-            for (var i = 0; i < activeDoors.Count; i++)
+            foreach (var pulse in doorPulses.Values)
             {
-                doorPool.Release(activeDoors[i]);
+                pulse.Kill();
             }
 
-            activeDoors.Clear();
+            doorPulses.Clear();
+            doorRendererStarts.Clear();
 
-            for (var i = 0; i < blockViews.Count; i++)
+            if (despawnViews)
             {
-                if (blockViews[i] != null)
+                for (var i = 0; i < activeDoors.Count; i++)
                 {
-                    blockPool.Release(blockViews[i]);
+                    Despawn(doorPool, activeDoors[i]);
+                }
+
+                for (var i = 0; i < blockViews.Count; i++)
+                {
+                    Despawn(blockPool, blockViews[i]);
                 }
             }
 
+            activeDoors.Clear();
             blockViews.Clear();
         }
 
@@ -165,18 +197,20 @@ namespace _Game.Scripts.Game.Gameplay.View
 
         private void AddDoors(DoorModel door, bool isHorizontal, float offset, Quaternion rotation)
         {
-            propertyBlock.SetColor(ColorId, config.palette.GetColor(door.Color));
+            var color = config.palette.GetColor(door.Color);
+            doorRendererStarts[door] = activeDoors.Count;
             for (var i = 0; i < door.Length; i++)
             {
                 var along = door.Start + i;
                 var cell = isHorizontal ? new Vector2(along, offset) : new Vector2(offset, along);
-                var doorRenderer = doorPool.Get();
-                var doorTransform = doorRenderer.transform;
-                doorTransform.localPosition = Coordinates.CellToWorld(cell);
-                doorTransform.localRotation = rotation;
-                doorTransform.localScale = Vector3.one * config.cellSize;
-                doorRenderer.SetPropertyBlock(propertyBlock);
-                activeDoors.Add(doorRenderer);
+                var doorView = Spawn<DoorView>(doorPool, doorRoot);
+                if (doorView == null)
+                {
+                    continue;
+                }
+
+                doorView.Place(Coordinates.CellToWorld(cell), rotation, config.cellSize, color);
+                activeDoors.Add(doorView);
             }
         }
 
@@ -207,28 +241,172 @@ namespace _Game.Scripts.Game.Gameplay.View
             for (var i = 0; i < blocks.Count; i++)
             {
                 var block = blocks[i];
-                var blockView = blockPool.Get();
+                var blockView = Spawn<BlockView>(blockPool, blockRoot);
+                if (blockView == null)
+                {
+                    blockViews.Add(null);
+                    continue;
+                }
+
                 propertyBlock.SetColor(ColorId, config.palette.GetColor(block.Color));
                 var mesh = blockMeshBuilder.Get(block.Cells);
-                blockView.Setup(mesh, config.blockMaterial, propertyBlock, Coordinates.CellToWorld(block.Position), config.followSharpness);
+                blockView.Setup(mesh, config.blockMaterial, propertyBlock, Coordinates.CellToWorld(block.Position), config);
                 blockViews.Add(blockView);
             }
         }
 
-        private void HandleBlockMoved(BlockModel block)
+        private void HandleBlockGrabbed(IBlockState block)
         {
-            blockViews[block.Id].SetTarget(Coordinates.CellToWorld(block.Position));
+            var blockView = blockViews[block.Id];
+            if (blockView != null)
+            {
+                blockView.Grab();
+            }
         }
 
-        private void HandleBlockExited(BlockModel block, DoorModel door)
+        private void HandleBlockMoved(IBlockState block)
+        {
+            var blockView = blockViews[block.Id];
+            if (blockView == null)
+            {
+                return;
+            }
+
+            var position = block == session.DraggedBlock ? session.DragPosition : (Vector2)block.Position;
+            blockView.SetTarget(Coordinates.CellToWorld(position));
+        }
+
+        private void HandleBlockReleased(IBlockState block)
+        {
+            var blockView = blockViews[block.Id];
+            if (blockView != null)
+            {
+                blockView.Release(Coordinates.CellToWorld(block.Position));
+            }
+        }
+
+        private void HandleBlockExited(IBlockState block, DoorModel door)
         {
             var blockView = blockViews[block.Id];
             blockViews[block.Id] = null;
+            if (blockView == null)
+            {
+                return;
+            }
 
             var direction = ExitRule.GetOutwardDirection(door.Side);
-            var span = direction.x != 0 ? block.Size.x : block.Size.y;
-            var offset = Coordinates.DirectionToWorld(direction) * ((span + 1) * config.cellSize);
-            blockView.PlayExit(offset, config.exitDuration, () => blockPool.Release(blockView));
+            var isVertical = direction.y != 0;
+            var outward = Coordinates.DirectionToWorld(direction);
+            var span = isVertical ? block.Size.y : block.Size.x;
+            var offset = outward * ((span + config.exitClipOffset + config.exitExtraDistance) * config.cellSize);
+            var edge = GetExitEdge(door.Side);
+            var origin = Coordinates.CellToWorld(isVertical ? new Vector2(0f, edge) : new Vector2(edge, 0f));
+            var side = isVertical ? Vector3.right : Vector3.forward;
+
+            var tracker = LeanClassPool<BlockExitTracker>.Spawn() ?? new BlockExitTracker();
+            tracker.Begin(config, onExitFinished, blockView, block, direction, outward, side, config.palette.GetColor(block.Color));
+            var fx = Spawn<BlockDestroyFx>(fxPool, fxRoot);
+            if (fx != null)
+            {
+                fx.Begin(origin + side * (tracker.LateralCenter * config.cellSize), config.cellSize, onFxFinished);
+                tracker.AttachFx(fx);
+            }
+
+            var worldNormal = transform.TransformDirection(outward).normalized;
+            var worldPoint = transform.TransformPoint(origin);
+            var clipPlane = new Vector4(worldNormal.x, worldNormal.y, worldNormal.z, Vector3.Dot(worldNormal, worldPoint));
+            blockView.PlayExit(Coordinates.CellToWorld(block.Position), offset, clipPlane, tracker.OnTravel, tracker.OnComplete);
+            PulseDoor(door);
+        }
+
+        private void HandleExitFinished(BlockExitTracker tracker)
+        {
+            Despawn(blockPool, tracker.View);
+            LeanClassPool<BlockExitTracker>.Despawn(tracker);
+        }
+
+        private void HandleFxFinished(BlockDestroyFx fx)
+        {
+            Despawn(fxPool, fx);
+        }
+
+        private LeanGameObjectPool CreatePool(string poolName, Component prefab)
+        {
+            if (prefab == null)
+            {
+                return null;
+            }
+
+            var poolObject = new GameObject(poolName);
+            poolObject.transform.SetParent(transform, false);
+            var pool = poolObject.AddComponent<LeanGameObjectPool>();
+            pool.Notification = LeanGameObjectPool.NotificationType.IPoolable;
+            pool.Prefab = prefab.gameObject;
+            return pool;
+        }
+
+        private static T Spawn<T>(LeanGameObjectPool pool, Transform parent) where T : Component
+        {
+            if (pool == null)
+            {
+                return null;
+            }
+
+            var clone = pool.Spawn(parent);
+            return clone != null ? clone.GetComponent<T>() : null;
+        }
+
+        private static void Despawn(LeanGameObjectPool pool, Component clone)
+        {
+            if (pool != null && clone != null)
+            {
+                pool.Despawn(clone.gameObject);
+            }
+        }
+
+        private float GetExitEdge(BoardSide side)
+        {
+            return side switch
+            {
+                BoardSide.Top => Coordinates.height - 0.5f + config.exitClipOffset,
+                BoardSide.Bottom => -0.5f - config.exitClipOffset,
+                BoardSide.Left => -0.5f - config.exitClipOffset,
+                _ => Coordinates.width - 0.5f + config.exitClipOffset
+            };
+        }
+
+        private void PulseDoor(DoorModel door)
+        {
+            if (!doorRendererStarts.TryGetValue(door, out var start))
+            {
+                return;
+            }
+
+            if (doorPulses.TryGetValue(door, out var running))
+            {
+                running.Kill();
+            }
+
+            var baseColor = config.palette.GetColor(door.Color);
+            var peakColor = Color.Lerp(baseColor, Color.white, config.doorPulseTint);
+            var peak = Mathf.Clamp(config.doorPulsePeak / Mathf.Max(config.doorPulseDuration, 0.0001f), 0.01f, 0.99f);
+            var time = 0f;
+            doorPulses[door] = DOTween.To(() => time, value =>
+                {
+                    time = value;
+                    var amount = time < peak ? time / peak : 1f - (time - peak) / (1f - peak);
+                    SetDoorColor(door, start, Color.Lerp(baseColor, peakColor, amount * amount * (3f - 2f * amount)));
+                }, 1f, config.doorPulseDuration)
+                .SetEase(Ease.Linear);
+        }
+
+        private void SetDoorColor(DoorModel door, int start, Color color)
+        {
+            var end = Mathf.Min(start + door.Length, activeDoors.Count);
+            for (var i = start; i < end; i++)
+            {
+                activeDoors[i].SetColor(color);
+            }
         }
 
         private MeshRenderer CreateStaticRenderer(string rendererName, Color color)
@@ -248,23 +426,6 @@ namespace _Game.Scripts.Game.Gameplay.View
             return meshRenderer.GetComponent<MeshFilter>().sharedMesh;
         }
 
-        private MeshRenderer CreateDoor()
-        {
-            var door = new GameObject("Door");
-            door.transform.SetParent(doorRoot, false);
-            door.AddComponent<MeshFilter>().sharedMesh = config.door;
-            var doorRenderer = door.AddComponent<MeshRenderer>();
-            doorRenderer.sharedMaterial = config.boardMaterial;
-            return doorRenderer;
-        }
-
-        private BlockView CreateBlockView()
-        {
-            var block = new GameObject("Block", typeof(MeshFilter), typeof(MeshRenderer));
-            block.transform.SetParent(blockRoot, false);
-            return block.AddComponent<BlockView>();
-        }
-
         private Transform CreateRoot(string rootName)
         {
             var root = new GameObject(rootName).transform;
@@ -272,25 +433,9 @@ namespace _Game.Scripts.Game.Gameplay.View
             return root;
         }
 
-        private static void OnGetPooled(Component component)
-        {
-            component.gameObject.SetActive(true);
-        }
-
-        private static void OnReleasePooled(Component component)
-        {
-            component.gameObject.SetActive(false);
-        }
-
-        private static void OnReleaseBlock(BlockView blockView)
-        {
-            blockView.ResetView();
-            blockView.gameObject.SetActive(false);
-        }
-
         private void OnDestroy()
         {
-            Unbind();
+            Unbind(false);
             blockMeshBuilder?.Dispose();
             DestroyStaticMesh(lightFloor);
             DestroyStaticMesh(darkFloor);

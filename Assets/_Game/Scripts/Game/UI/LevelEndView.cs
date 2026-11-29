@@ -1,5 +1,7 @@
+using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
 using DG.Tweening;
+using Lean.Pool;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -29,19 +31,20 @@ namespace _Game.Scripts.Game.UI
         [SerializeField] private float minConfettiFallDuration = 1.4f;
         [SerializeField] private float maxConfettiFallDuration = 2.2f;
 
-        private Image[] confetti;
+        private readonly List<Image> confetti = new(64);
+        private LeanGameObjectPool confettiPool;
         private Sequence sequence;
 
         private void Awake()
         {
-            confetti = new Image[confettiCount];
-            for (var i = 0; i < confettiCount; i++)
-            {
-                confetti[i] = Instantiate(confettiTemplate, confettiArea);
-                confetti[i].color = confettiColors[i % confettiColors.Length];
-            }
-
             confettiTemplate.gameObject.SetActive(false);
+            var poolObject = new GameObject("ConfettiPool");
+            poolObject.transform.SetParent(transform, false);
+            confettiPool = poolObject.AddComponent<LeanGameObjectPool>();
+            confettiPool.Notification = LeanGameObjectPool.NotificationType.None;
+            confettiPool.Preload = confettiCount;
+            confettiPool.Prefab = confettiTemplate.gameObject;
+            confettiPool.PreloadAll();
             Hide();
         }
 
@@ -59,10 +62,12 @@ namespace _Game.Scripts.Game.UI
         {
             KillTweens();
             title.localScale = Vector3.zero;
-            for (var i = 0; i < confetti.Length; i++)
+            for (var i = confetti.Count - 1; i >= 0; i--)
             {
-                confetti[i].gameObject.SetActive(false);
+                DespawnConfetti(confetti[i]);
             }
+
+            confetti.Clear();
         }
 
         private async UniTask Play(string message, bool withConfetti)
@@ -92,17 +97,52 @@ namespace _Game.Scripts.Game.UI
         private void LaunchConfetti()
         {
             var area = confettiArea.rect;
-            for (var i = 0; i < confetti.Length; i++)
+            for (var i = 0; i < confettiCount; i++)
             {
-                var piece = confetti[i].rectTransform;
+                var clone = confettiPool.Spawn(confettiArea);
+                var image = clone != null ? clone.GetComponent<Image>() : null;
+                if (image == null)
+                {
+                    continue;
+                }
+
+                confetti.Add(image);
+                image.color = confettiColors.Length > 0 ? confettiColors[i % confettiColors.Length] : Color.white;
+                var piece = image.rectTransform;
                 var startX = Random.Range(area.xMin, area.xMax);
                 var duration = Random.Range(minConfettiFallDuration, maxConfettiFallDuration);
-                piece.gameObject.SetActive(true);
+                piece.localScale = Vector3.one;
                 piece.anchoredPosition = new Vector2(startX, area.yMax + Random.Range(0f, area.height * ConfettiStartHeightRatio));
                 piece.localRotation = Quaternion.Euler(0f, 0f, Random.Range(0f, 360f));
-                piece.DOAnchorPosY(area.yMin - ConfettiEndMargin, duration).SetEase(Ease.InQuad);
+                piece.DOAnchorPosY(area.yMin - ConfettiEndMargin, duration).SetEase(Ease.InQuad).OnComplete(() => ReleaseConfetti(image));
                 piece.DOAnchorPosX(startX + Random.Range(-ConfettiSway, ConfettiSway), duration).SetEase(Ease.InOutSine);
                 piece.DOLocalRotate(new Vector3(0f, 0f, Random.Range(ConfettiMinSpin, ConfettiMaxSpin)), duration, RotateMode.FastBeyond360).SetRelative().SetEase(Ease.Linear);
+            }
+        }
+
+        private void ReleaseConfetti(Image image)
+        {
+            if (confetti.Remove(image))
+            {
+                DespawnConfetti(image);
+            }
+        }
+
+        private void DespawnConfetti(Image image)
+        {
+            if (image == null)
+            {
+                return;
+            }
+
+            var piece = image.rectTransform;
+            piece.DOKill();
+            piece.localRotation = Quaternion.identity;
+            piece.localScale = Vector3.one;
+            piece.anchoredPosition = Vector2.zero;
+            if (confettiPool != null)
+            {
+                confettiPool.Despawn(image.gameObject);
             }
         }
 
@@ -111,9 +151,12 @@ namespace _Game.Scripts.Game.UI
             sequence?.Kill();
             sequence = null;
             title.DOKill();
-            for (var i = 0; i < confetti.Length; i++)
+            for (var i = 0; i < confetti.Count; i++)
             {
-                confetti[i].rectTransform.DOKill();
+                if (confetti[i] != null)
+                {
+                    confetti[i].rectTransform.DOKill();
+                }
             }
         }
 
